@@ -22,7 +22,7 @@ jobs:
       with:
         distribution: zulu
         java-version: '11'
-    - uses: actions/cache@v2
+    - uses: actions/cache@v4
       with:
         path: |
           ~/.gradle/caches
@@ -32,3 +32,13 @@ jobs:
           ${{ runner.os }}-gradle-
     - name: Test with Gradle
       run: ./gradlew clean test
+    - name: Dependency vulnerability scan (OWASP Dependency-Check)
+      run: ./gradlew dependencyCheckAnalyze
+      env:
+        NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+    - name: Upload dependency-check report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dependency-check-report
+        path: build/reports/dependency-check-report.html
