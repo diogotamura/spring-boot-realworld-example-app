@@ -1,3 +1,24 @@
+buildscript {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.owasp:dependency-check-gradle:9.2.0'
+    }
+    configurations.classpath {
+        resolutionStrategy {
+            // Gradle 7.x cannot instrument the Java 21 classes shipped in
+            // jackson-core 2.16+, so pin the plugin's jackson to 2.15.x.
+            eachDependency { details ->
+                if (details.requested.group.startsWith('com.fasterxml.jackson')) {
+                    details.useVersion '2.15.4'
+                }
+            }
+        }
+    }
+}
+
 plugins {
     id 'org.springframework.boot' version '2.6.3'
     id 'io.spring.dependency-management' version '1.0.11.RELEASE'
@@ -5,6 +26,8 @@ plugins {
     id "com.netflix.dgs.codegen" version "5.0.6"
     id "com.diffplug.spotless" version "6.2.1"
 }
+
+apply plugin: 'org.owasp.dependencycheck'
 
 version = '0.0.1-SNAPSHOT'
 sourceCompatibility = '11'
@@ -22,6 +45,19 @@ spotless {
 
 repositories {
     mavenCentral()
+}
+
+dependencyCheck {
+    failBuildOnCVSS = 7.0
+    formats = ['HTML', 'JSON']
+    // If an NVD API key is available, pass it via the NVD_API_KEY environment
+    // variable (or -Pnvd.api.key=...) to speed up NVD data downloads.
+    def nvdApiKey = System.getenv('NVD_API_KEY') ?: project.findProperty('nvd.api.key')
+    if (nvdApiKey) {
+        nvd {
+            apiKey = nvdApiKey
+        }
+    }
 }
 
 configurations {

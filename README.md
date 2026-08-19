@@ -70,6 +70,14 @@ The repository contains a lot of test cases to cover both api test and repositor
 
     ./gradlew test
 
+# Dependency vulnerability scan
+
+Use [OWASP Dependency-Check](https://owasp.org/www-project-dependency-check/) to list known CVEs in all dependencies (including transitive ones):
+
+    ./gradlew dependencyCheckAnalyze
+
+Reports are generated at `build/reports/dependency-check-report.html` (and `.json`). The build fails if a vulnerability with CVSS >= 7.0 is found. If you have an NVD API key, export it as `NVD_API_KEY` to speed up the vulnerability database download.
+
 # Code format
 
 Use spotless for code format.
