@@ -47,7 +47,7 @@ public class WebSecurityConfig {
                 requests
                     .requestMatchers(HttpMethod.OPTIONS, "/**")
                     .permitAll()
-                    .requestMatchers("/graphiql")
+                    .requestMatchers("/graphiql", "/graphiql/**", "/error")
                     .permitAll()
                     .requestMatchers("/graphql")
                     .permitAll()
